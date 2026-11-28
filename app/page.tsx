@@ -12,7 +12,7 @@ export default async function Home() {
       <p className="text-sm opacity-80">SSF ALAPPUZHA DISTRICT COMMITTEE</p>
       <h1 className="text-4xl sm:text-6xl font-bold leading-tight">{ev?.title}</h1>
       <p className="text-lg text-gold/90">{ev?.tagline}</p>
-      <p className="opacity-90">{ev && new Date(ev.starts_at).toLocaleDateString("ml-IN", { dateStyle: "long" })} · {ev?.venue}</p>
+      <p className="opacity-90">{ev && new Date(ev.starts_at).toLocaleDateString("ml-IN", { dateStyle: "long", timeZone: "Asia/Kolkata" })} · {ev?.venue}</p>
       {ev && <Countdown to={ev.starts_at} />}
       <div className="flex gap-3 flex-wrap justify-center">
         <Link href="/register" className="px-7 py-3 rounded-full bg-gold text-em2 font-bold">ഇപ്പോൾ രജിസ്റ്റർ ചെയ്യൂ</Link>

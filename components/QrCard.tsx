@@ -13,7 +13,7 @@ export default function QrCard({ name, regId, startsAt, qr }: P) {
     fit("SSF ALAPPUZHA", 120, 48, "#d4af37", "bold");
     fit("DISTRICT MUTA'ALLIM CONFERENCE 2026", 172, 30, "#faf6e9", "bold");
     const d = startsAt ? new Date(startsAt) : null;
-    if (d && !isNaN(+d)) fit(d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), 220, 28, "#d4af37", "normal");
+    if (d && !isNaN(+d)) fit(d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }), 220, 28, "#d4af37", "normal");
     const im = new Image(); await new Promise(r => { im.onload = r; im.src = qr; });
     x.fillStyle = "#fff"; x.beginPath(); x.roundRect(170, 260, 460, 460, 28); x.fill(); x.drawImage(im, 190, 280, 420, 420);
     const latin = /^[\x20-\x7E]+$/.test(name.trim());
