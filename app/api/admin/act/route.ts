@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server"; import { srv, requireAdmin } from "@/lib/db";
+import { NextResponse } from "next/server"; import { srv, requireAdmin } from "@/lib/db"; import { randomBytes } from "crypto"; import { QUAL } from "@/lib/options";
 const J = (o: any, s = 200) => NextResponse.json(o, { status: s });
 const PF = ["full_name","mobile","whatsapp","division","sector","unit","institution","qualification"];
 const pick = (o: any, k: string[]) => Object.fromEntries(k.filter(x => x in o).map(x => [x, o[x]]));
@@ -23,8 +23,21 @@ export async function POST(req: Request) {
     return error ? J({ error: error.message }, 500) : J({ ok: 1 });
   }
   const b = await req.json(); let r: any;
+  if (b.a === "p.add") {
+    const t = (v: any, n = 200) => String(v ?? "").trim().slice(0, n); const m = /^[6-9]\d{9}$/;
+    const d: any = { full_name: t(b.d?.full_name, 100), mobile: t(b.d?.mobile, 10) || null, whatsapp: t(b.d?.whatsapp, 10) || null, division: t(b.d?.division, 80), sector: t(b.d?.sector, 80), unit: t(b.d?.unit, 80), institution: t(b.d?.institution, 200), qualification: t(b.d?.qualification, 40) };
+    if (!d.full_name || !d.division || !d.sector || !d.unit || !d.institution || !QUAL.includes(d.qualification)) return J({ error: "Fill all required fields" }, 400);
+    for (const k of ["mobile", "whatsapp"]) if (d[k] && !m.test(d[k])) return J({ error: "Invalid " + k + " number" }, 400);
+    const reg_id = "SSF-AL-" + randomBytes(4).toString("hex").toUpperCase();
+    const { error } = await db.from("participants").insert({ ...d, reg_id, ...(b.d?.checkin ? { checked_in_at: new Date().toISOString() } : {}) });
+    if (error) return J({ error: error.code === "23505" ? "This mobile number is already registered" : error.message }, error.code === "23505" ? 409 : 500);
+    return J({ ok: 1, reg_id });
+  }
   switch (b.a) {
-    case "p.update": r = await db.from("participants").update(pick(b.d, PF)).eq("id", b.id); break;
+    case "p.update": { const d: any = pick(b.d, PF);
+      for (const k of ["mobile", "whatsapp"]) { if (d[k] === "") d[k] = null; else if (d[k] != null && !/^[6-9]\d{9}$/.test(String(d[k]))) return J({ error: "Invalid " + k }, 400); }
+      r = await db.from("participants").update(d).eq("id", b.id); break; }
+    case "p.checkin": r = await db.from("participants").update({ checked_in_at: b.undo ? null : new Date().toISOString() }).eq("id", b.id); break;
     case "p.delete": r = await db.from("participants").delete().eq("id", b.id); break;
     case "event": r = await db.from("event").update(pick(b.d, ["title","subtitle","tagline","starts_at","venue"])).eq("id", 1); break;
     case "c.save": if (!["benefits","programmes"].includes(b.t)) return J({ error: "bad" }, 400);
