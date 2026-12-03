@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   if (b.a === "p.add") {
     const t = (v: any, n = 200) => String(v ?? "").trim().slice(0, n); const m = /^[6-9]\d{9}$/;
     const d: any = { full_name: t(b.d?.full_name, 100), mobile: t(b.d?.mobile, 10) || null, whatsapp: t(b.d?.whatsapp, 10) || null, division: t(b.d?.division, 80), sector: t(b.d?.sector, 80), unit: t(b.d?.unit, 80), institution: t(b.d?.institution, 200), qualification: t(b.d?.qualification, 40) };
-    if (!d.full_name || !d.division || !d.sector || !d.unit || !d.institution || !QUAL.includes(d.qualification)) return J({ error: "Fill all required fields" }, 400);
+    if (!d.full_name || !d.division || !d.unit || !d.institution || !QUAL.includes(d.qualification)) return J({ error: "Fill all required fields" }, 400);
     for (const k of ["mobile", "whatsapp"]) if (d[k] && !m.test(d[k])) return J({ error: "Invalid " + k + " number" }, 400);
     const reg_id = "SSF-AL-" + randomBytes(4).toString("hex").toUpperCase();
     const { error } = await db.from("participants").insert({ ...d, reg_id, ...(b.d?.checkin ? { checked_in_at: new Date().toISOString() } : {}) });
