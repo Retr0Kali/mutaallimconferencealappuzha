@@ -24,6 +24,7 @@ export default async function Home() {
       <Sessions items={prog ?? []} /></section>
     {!!posters?.length && <section className="px-5 py-14 max-w-5xl mx-auto"><h2 className="text-2xl font-bold text-gold mb-6">പോസ്റ്ററുകൾ</h2>
       <Gallery posters={posters} /></section>}
+    {ev?.feedback_open && <section className="px-5 py-14 max-w-3xl mx-auto text-center space-y-4"><h2 className="text-2xl font-bold text-gold">നിങ്ങളുടെ അഭിപ്രായം അറിയിക്കൂ</h2><p className="opacity-90">സമ്മേളനത്തെക്കുറിച്ചുള്ള നിങ്ങളുടെ അഭിപ്രായങ്ങൾ ഞങ്ങൾക്ക് വിലപ്പെട്ടതാണ്.</p><Link href="/feedback" className="inline-block px-7 py-3 rounded-full bg-gold text-em2 font-bold">ഫീഡ്ബാക്ക് നൽകുക</Link></section>}
     <Memorial />
     <footer className="text-center py-10 opacity-70 text-sm">SSF ആലപ്പുഴ ജില്ലാ കമ്മിറ്റി · <Link href="/admin">Admin</Link></footer>
   </main>;

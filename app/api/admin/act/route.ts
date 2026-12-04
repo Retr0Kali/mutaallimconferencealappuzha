@@ -37,9 +37,10 @@ export async function POST(req: Request) {
     case "p.update": { const d: any = pick(b.d, PF);
       for (const k of ["mobile", "whatsapp"]) { if (d[k] === "") d[k] = null; else if (d[k] != null && !/^[6-9]\d{9}$/.test(String(d[k]))) return J({ error: "Invalid " + k }, 400); }
       r = await db.from("participants").update(d).eq("id", b.id); break; }
+    case "fb.delete": r = await db.from("feedback").delete().eq("id", b.id); break;
     case "p.checkin": r = await db.from("participants").update({ checked_in_at: b.undo ? null : new Date().toISOString() }).eq("id", b.id); break;
     case "p.delete": r = await db.from("participants").delete().eq("id", b.id); break;
-    case "event": r = await db.from("event").update(pick(b.d, ["title","subtitle","tagline","starts_at","venue"])).eq("id", 1); break;
+    case "event": r = await db.from("event").update(pick(b.d, ["title","subtitle","tagline","starts_at","venue","feedback_open"])).eq("id", 1); break;
     case "c.save": if (!["benefits","programmes"].includes(b.t)) return J({ error: "bad" }, 400);
       r = b.id ? await db.from(b.t).update(pick(b.d, ["icon","title","body","sort","speaker","topic"])).eq("id", b.id) : await db.from(b.t).insert(pick(b.d, ["icon","title","body","sort","speaker","topic"])); break;
     case "c.delete": if (!["benefits","programmes"].includes(b.t)) return J({ error: "bad" }, 400); r = await db.from(b.t).delete().eq("id", b.id); break;
